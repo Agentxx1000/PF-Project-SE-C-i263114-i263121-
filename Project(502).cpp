@@ -1,4 +1,6 @@
 #include<iostream>
+#include<cstdlib>
+#include<ctime>
 #include<iomanip>
 #include<string>
 #include<fstream>
@@ -93,4 +95,15 @@ int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)
 	return deck[deckSize-1];
 }
 
+void shuffleDeck(int deck[], int deckSize)
+{
+	srand(time(0));
+	
+	for(int i = deckSize-1; i > 0; i--)
+	{
+		j = rand()%(i+1);
+		
+		int temp = 
+	}
+}
 //Student 2
