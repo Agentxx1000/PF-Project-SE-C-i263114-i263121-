@@ -52,8 +52,7 @@ void setupPlayers(string names[], int colors[], bool isComputer[], bool vsComput
 // Show the round number, totals and card counts
 void showScoreboard(string names[], int colors[], int totals[], int handSize[], int roundNumber, int currentPlayer);
 // Show the draw pile count, top card and waiting effects
-void showTopCard(int topCard, int deckSize,
-int pendingDraw, bool pendingSkip, int demandSuit);
+void showTopCard(int topCard, int deckSize, int pendingDraw, bool pendingSkip, int demandSuit);
 // Print the hand side by side (green = can play, grey = cannot)
 void printHand(int hand[], int handSize, bool legal[]);
 // Read highscores.txt and show the top 10 
@@ -74,6 +73,7 @@ int getValue(int card);
 
 int main()
 {
+	srand(time(0));
 	
 	return 0;
 }
@@ -84,26 +84,84 @@ int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)
 {
 	if(deckSize<1)
 	{
-		int init_discard_size=discardSize;
-		for(int i=0; i<init_discard_size; discardSize--,deckSize++, i++)
+		if(discardSize<=1)
 		{
-			deck[i]=discardPile[init_discard_size-i-1];
-			discardPile[init_discard_size-i-1] = 0;
+			return -1;
+		}
+		shuffleDeck(discardPile, discardSize - 1);
+		for(int i= discardSize - 2; i >= 0 ; deckSize++, i--)
+		{
+			deck[deckSize] = discardPile[i];
+			discardPile[i] = 0;
+			discardSize--;
 		}
 	}
 	
-	return deck[deckSize-1];
+	return deck[--deckSize];
 }
 
 void shuffleDeck(int deck[], int deckSize)
 {
-	srand(time(0));
 	
 	for(int i = deckSize-1; i > 0; i--)
 	{
-		j = rand()%(i+1);
+		int j = rand()%(i+1);
 		
-		int temp = 
+		int temp = deck[i];
+		deck[i] = deck[j];
+		deck[j] =temp;
 	}
 }
+
+void createDeck(int deck[], int &deckSize)
+{
+	deckSize = DECK_SIZE;
+	for(int i = 0; i< deckSize; i++)
+	{
+		deck[i] = i;
+	}
+}
+
+bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pendingSkip)
+{
+	
+	if(pendingSkip)
+	{
+		if(card%13 == EIGHT)
+			return true;
+		return false;
+	}
+	
+	if(pendingDraw >0)
+	{
+		if(card%13 == ACE && pendingDraw == 5)
+			return true;
+		else if((card%13 == TWO ) && (pendingDraw%2 == 0))
+			return true;
+		return false;
+	}
+	if(card == SEVEN_OF_HEARTS || card%13 == JACK)
+		return true;
+	
+	if(demandSuit != NO_DEMAND)
+	{
+		if(card/13 == demandSuit)
+			return true;
+		return false;		
+	}
+	
+	if((card %13 != topCard%13) && (card/ 13 != topCard/13))
+		return false;
+	return true;
+}
+
 //Student 2
+
+
+
+
+
+
+
+//Common
+
