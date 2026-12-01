@@ -22,6 +22,23 @@ const int DRAW = 0; // 0 = draw / accept a penalty or skip
 const int BLACK = 0, WHITE = 7, GREY = 8, LIGHT_GREEN = 10, LIGHT_RED = 12;
 const int BLUE = 9, CYAN = 11, MAGENTA = 13, YELLOW = 14, BRIGHT_WHITE = 15;
 
+
+//COMMON 
+
+// Change the text and background colour of the console
+void setColor(int textColor, int bgColor);
+// Clear the console screen
+void clearScreen();
+// Return the suit: 0 = Spades, 1 = Hearts, 2 = Diamonds, 3 = Clubs
+int getSuit(int card);
+// Return the value of a card: 0 = Ace, 1 = Two ... 12 = King
+int getValue(int card);
+
+//helper
+void swap(int &a, int &b);
+void bubble_sort(int arr[], int arr_size);
+
+
 //STUDENT 1
 
 // Put the cards 0 to 51 into the deck
@@ -60,16 +77,7 @@ void showLeaderboard();
 // Add a winner to highscores.txt (sorted, top 10 only)
 void saveWinner(string winnerName, int winnerScore);
 
-//COMMON 
 
-// Change the text and background colour of the console
-void setColor(int textColor, int bgColor);
-// Clear the console screen
-void clearScreen();
-// Return the suit: 0 = Spades, 1 = Hearts, 2 = Diamonds, 3 = Clubs
-int getSuit(int card);
-// Return the value of a card: 0 = Ace, 1 = Two ... 12 = King
-int getValue(int card);
 
 int main()
 {
@@ -78,7 +86,19 @@ int main()
 	return 0;
 }
 
-//Student 1
+//helper
+void bubble_sort(int arr[], int arr_size)
+{
+    for (int i = 0; i < arr_size - 1; i++)
+    {
+        for (int j = 0; j < arr_size - i - 1; j++)
+        {
+            if (arr[j] < arr[j + 1])
+                swap(arr[j], arr[j + 1]);
+        }
+    }
+}
+
 void swap(int &a, int &b)
 {
 	int temp = a;
@@ -86,6 +106,7 @@ void swap(int &a, int &b)
 	b = temp;
 }
 
+//Student 1
 int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)
 {
 	if(deckSize<1)
@@ -261,6 +282,18 @@ int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, in
 	if(legal_count == 0)
     	return -1;
 	return legal_cards[0];
+}
+
+
+int chooseComputerSuit(int hand[], int handSize)
+{
+	int suits[4]={0}
+	for(int i =0; i< handSize; i++)
+	{
+		suits[hand[i]/13]++;
+	}
+	bubble_sort(hand, handSize);
+	return suits[0];
 }
 
 //Student 2
