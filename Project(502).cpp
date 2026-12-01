@@ -106,6 +106,28 @@ void swap(int &a, int &b)
 	b = temp;
 }
 
+//Common
+
+// Return the suit: 0 = Spades, 1 = Hearts, 2 = Diamonds, 3 = Clubs
+int getSuit(int card)
+{
+	return card/13;
+}
+// Return the value of a card: 0 = Ace, 1 = Two ... 12 = King
+int getValue(int card)
+{
+	return card % 13;
+}
+void clearScreen() 
+{
+    system("CLS");
+}
+
+void setColor(int textColor, int bgColor) {
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE); // Get the active console.
+    SetConsoleTextAttribute(console, (bgColor << 4) | textColor); // Apply colors.
+}
+
 //Student 1
 int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)
 {
@@ -298,11 +320,4 @@ int chooseComputerSuit(int hand[], int handSize)
 
 //Student 2
 
-
-
-
-
-
-
-//Common
 
