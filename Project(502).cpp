@@ -79,6 +79,12 @@ int main()
 }
 
 //Student 1
+void swap(int &a, int &b)
+{
+	int temp = a;
+	a = b;
+	b = temp;
+}
 
 int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)
 {
@@ -107,9 +113,7 @@ void shuffleDeck(int deck[], int deckSize)
 	{
 		int j = rand()%(i+1);
 		
-		int temp = deck[i];
-		deck[i] = deck[j];
-		deck[j] =temp;
+		swap(deck[i], deck[j]);
 	}
 }
 
@@ -225,6 +229,40 @@ int getCardPoints(int card)
 	
 	return points;
 }
+
+int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, int pendingDraw, bool pendingSkip)
+{
+	int legal_cards [MAX_HAND] = {0};
+	int legal_count = 0;
+	for(int i = 0; i < handSize; i++)
+	{
+		if(isLegalCard(hand[i], topCard, demandSuit, pendingDraw, pendingSkip))
+		{
+			legal_cards[legal_count] = hand[i];
+			legal_count++;
+		}
+	}
+	for (int i = 0; i < legal_count; i++)
+	{
+		if(legal_cards[i] == SEVEN_OF_HEARTS)
+		{
+			return SEVEN_OF_HEARTS;
+		}
+		for (int j = 0; j < i; j++)
+		{
+			if (getCardPoints(legal_cards[j]) < getCardPoints(legal_cards[i]))
+			{
+				swap(legal_cards[j] , legal_cards[i]);
+			}
+			
+		}
+		
+	}
+	if(legal_count == 0)
+    	return -1;
+	return legal_cards[0];
+}
+
 //Student 2
 
 
