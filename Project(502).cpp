@@ -155,6 +155,48 @@ bool isLegalCard(int card, int topCard, int demandSuit, int pendingDraw, bool pe
 	return true;
 }
 
+void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSkip, int &demandSuit)
+{
+	if(card%13 == EIGHT)
+	{
+		pendingSkip = true;
+		demandSuit = NO_DEMAND;
+		pendingDraw = 0;
+	}
+	else if (card%13 == JACK)
+	{
+		demandSuit = chosenSuit;
+		pendingDraw = 0;
+		pendingSkip = false;
+	}
+	else if (card%13 == TWO)
+	{
+		pendingDraw+=2;
+		demandSuit = NO_DEMAND;
+		pendingSkip = false;
+	}
+	else if(card == ACE_OF_SPADES)
+	{
+		pendingDraw = 5;
+		demandSuit = NO_DEMAND;
+		pendingSkip = false;
+	}
+	else if (pendingDraw == 5 && card%13 == ACE)
+	{
+		pendingDraw = 5;
+		demandSuit = NO_DEMAND;
+		pendingSkip = false;
+	}
+	
+	else
+	{
+		pendingDraw = 0;
+		demandSuit = NO_DEMAND;
+		pendingSkip = false;
+	}
+	
+	
+}
 //Student 2
 
 
