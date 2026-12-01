@@ -197,6 +197,34 @@ void applyCardEffect(int card, int chosenSuit, int &pendingDraw, bool &pendingSk
 	
 	
 }
+
+int getCardPoints(int card)
+{
+	int points;
+	int card_value = card % 13;
+	if (card == SEVEN_OF_HEARTS || card == ACE_OF_SPADES)
+	{
+		points = 100;
+	}
+	else if (card_value == TWO || card_value == EIGHT || card_value==JACK)
+	{
+		points = 30;
+	}
+	else if (card_value == ACE)
+	{
+		points = 20;
+	}
+	else if (card_value == 9 || card_value == 11 || card_value == 12)
+	{
+		points = 10;
+	}
+	else
+	{
+		points =5;
+	}
+	
+	return points;
+}
 //Student 2
 
 
