@@ -33,3 +33,5 @@ obj/
 Thumbs.db
 desktop.ini
 /.vscode
+minimal.cpp
+test.cpp

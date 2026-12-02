@@ -82,7 +82,7 @@ void saveWinner(string winnerName, int winnerScore);
 int main()
 {
 	srand(time(0));
-	
+	cout<<"Who am I"<<endl;
 	return 0;
 }
 
@@ -309,7 +309,7 @@ int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, in
 
 int chooseComputerSuit(int hand[], int handSize)
 {
-	int suits[4]={0}
+	int suits[4]={0};
 	for(int i =0; i< handSize; i++)
 	{
 		suits[hand[i]/13]++;
