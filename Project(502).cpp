@@ -93,7 +93,7 @@ int main()
 		cout<<setw(12)<<(" ")<<"WELCOME TO 502 CARD GAME"<<endl;
 		cout<<" "<<setfill('=')<<setw(46)<<""<<setfill(' ')<<endl;
 		
-		cout<<" 1,Start New Game"<<endl;
+		cout<<" 1. Start New Game"<<endl;
 		cout<<" 2. View Leaderboard"<<endl;
 		cout<<" 3. Instructions"<<endl;
 		cout<<" 4. Exit"<<endl;
@@ -101,7 +101,7 @@ int main()
 		cout<<endl;
 		cout<<" Enter your choice (1-4): ";
 		
-		ch=readChoice(1-4);
+		ch=readChoice(1,4);
 		
 		if (ch==1)
 		{
@@ -122,12 +122,12 @@ int main()
 			int demandSuit=NO_DEMAND;
 			bool gameOver=false;
 			
-			setupPlayers(names[],colors[],isComputer[],vsComputer);
+
 			
 		}
 		else if (ch==2)
 		{
-			show Leaderboard();
+			showLeaderboard();
 		}
 		else if (ch==3)
 		{
@@ -140,9 +140,12 @@ int main()
 		}
 		return 0;
 	}
+}
 
+//Common
 //helper
 void bubble_sort(int arr[], int arr_size)
+
 {
     for (int i = 0; i < arr_size - 1; i++)
     {
@@ -154,6 +157,7 @@ void bubble_sort(int arr[], int arr_size)
     }
 }
 
+
 void swap(int &a, int &b)
 {
 	int temp = a;
@@ -161,8 +165,65 @@ void swap(int &a, int &b)
 	b = temp;
 }
 
-//Common
+void printValue(int card) {
+    int value = getValue(card);
 
+    if (value == 0)
+        cout << "A"; // Value 0 represents an Ace.
+    else if (value == 10)
+        cout << "J"; // Value 10 represents a Jack.
+    else if (value == 11)
+        cout << "Q"; // Value 11 represents a Queen.
+    else if (value == 12)
+        cout << "K"; // Value 12 represents a King.
+    else
+        cout << value + 1; // Number cards are stored one lower than their face.
+}
+
+// Print the suit using the classic Windows console character symbols.
+void printSuit(int card) {
+    int suit = getSuit(card);
+
+    if (suit == SPADES)
+        cout << char(6);
+    else if (suit == HEARTS)
+        cout << char(3);
+    else if (suit == DIAMONDS)
+        cout << char(4);
+    else
+        cout << char(5); // The remaining suit is Clubs.
+
+    // If the symbols do not display, use S, H, D, and C instead.
+}
+
+// Keep card borders aligned; 10 already occupies two characters.
+void printPadding(int card) {
+    if (getValue(card) == 9)
+        cout << " |";
+    else
+        cout << "  |";
+}
+
+// Print one card. borderColor is used for the border and rank:
+// BRIGHT_WHITE for a normal card, LIGHT_GREEN for a card that can be played.
+// Hearts and diamonds symbols are always red.
+void printCard(int card, int borderColor) {
+    setColor(borderColor, BLACK); // Use the border color for the border and rank.
+    cout << " +-----+\n | ";
+
+    printValue(card); // Print A, 2-10, J, Q, or K.
+
+    // Switch to red before printing a heart or diamond symbol.
+    if (getSuit(card) == HEARTS || getSuit(card) == DIAMONDS)
+        setColor(LIGHT_RED, BLACK);
+    printSuit(card);
+
+    // Restore the border color, close the card, then reset the console color.
+    setColor(borderColor, BLACK);
+    printPadding(card);
+    cout << "\n +-----+\n";
+    setColor(WHITE, BLACK);
+}
 // Return the suit: 0 = Spades, 1 = Hearts, 2 = Diamonds, 3 = Clubs
 int getSuit(int card)
 {
@@ -364,7 +425,7 @@ int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, in
 
 int chooseComputerSuit(int hand[], int handSize)
 {
-	int suits[4]={0}
+	int suits[4]={0};
 	for(int i =0; i< handSize; i++)
 	{
 		suits[hand[i]/13]++;
@@ -375,6 +436,12 @@ int chooseComputerSuit(int hand[], int handSize)
 
 //Student 2
 
+void showcolor(bool taken[]);
+bool Choose_mode();
+int hand_color(bool can_play);
+void print_indented_card(int card, int border_color, int sp);
+
+
 int readChoice(int low,int high)
 {
 	int choice;
@@ -384,8 +451,11 @@ int readChoice(int low,int high)
 	{
 		cin.clear();
 		cin.ignore(1000,'\n');
-		
-		cout<<"Invalid choice:Please enter again. "<<endl;
+
+        setColor(LIGHT_RED, BLACK);		
+        cout << "Please enter a number from "<< low << " to " << high << ": ";
+        
+        setColor(WHITE, BLACK);        
 		cin>>choice;
 	}
 	return choice;
@@ -410,29 +480,41 @@ void showInstructions()
     setColor(LIGHT_RED, BLACK);
 	cout << " 3.";
 	setColor(WHITE, BLACK);
-	cout<<" J  : Play on any card and choose the next suit."<<endl;
+	cout<<" J  : play on any card and choose the next suit."<<endl;
 	
 	setColor(LIGHT_RED, BLACK);
 	cout << " 4.";
 	setColor(WHITE, BLACK);
-	cout<<" 2  : Next player draws 2 (answer with a 2)."<<endl;
+	cout<<" 2  : next player draws 2 (answer with a 2)."<<endl;
 	
 	setColor(LIGHT_RED, BLACK);
 	cout << " 5.";
+	
 	setColor(WHITE, BLACK);
-	cout<<" Ace of Spades";
-	cout<<" : Next player draws 5 (answer with any Ace)."<<endl;
+	
+	cout << " ";
+    printValue(ACE_OF_SPADES);
+    printSuit(ACE_OF_SPADES);	
+
+	cout<<" : next player draws 5 (answer with any Ace)."<<endl;
     
 	setColor(LIGHT_RED, BLACK);
 	cout << " 6.";
 	setColor(WHITE, BLACK);
-	cout<<" 8  : Next player is skipped (answer with an 8)."<<endl;
+	cout<<" 8  : next player is skipped (answer with an 8)."<<endl;
 	 
 	setColor(LIGHT_RED, BLACK);
 	cout << " 7.";        
 	setColor(WHITE, BLACK);
-	cout<<" Seven of Hearts";
-	cout<<" : Play it and you win the round at once!"<<endl;
+	
+	cout << " ";
+    printValue(SEVEN_OF_HEARTS);
+	
+	setColor(LIGHT_RED, BLACK);
+    printSuit(SEVEN_OF_HEARTS);
+	setColor(WHITE, BLACK);
+	    
+	cout<<" : play it and you win the round at once!"<<endl;
     
     setColor(LIGHT_RED, BLACK);
 	cout << " 8.";
@@ -455,25 +537,31 @@ void showcolor(bool taken[])
 {
 	for (int i=0 ; i<4 ; i++)
 	{
+		cout<<" ";
 		if (taken[i])
 		{
 		 setColor(GREY,BLACK);
-		 cout<<" "<<i+1<< ". "<<Color_names[i]<<" (taken)   ";	
+		 cout<<i+1<< ". "<<Color_names[i]<<" (taken)";	
 		}
 		else
 		{
 			setColor(Color_codes[i], BLACK);
-			cout<<" "<<i+1<< ". "<<Color_names[i]<<" ";
+			cout<<i+1<< ". "<<Color_names[i];
 			
 		}
 		setColor(WHITE,BLACK);
+		
+		if(i<3)
+		{
+			cout<<"   ";
+		}
 	}
 	cout<<endl;
 }	
 
 bool Choose_mode()
 {
-    cout<<right<<setw(30)<<"START A NEW GAME"<<endl;
+    cout<<right<<setw(30)<<"START NEW GAME"<<endl;
     cout<<" "<<setfill('-')<<setw(46)<<""<<setfill(' ')<<endl;
     
     setColor(LIGHT_RED , BLACK);
@@ -494,7 +582,6 @@ bool Choose_mode()
 	
 void setupPlayers(string names[], int colors[],bool isComputer[], bool vsComputer)
 {
-	vsComputer=Choose_mode();
 	cout<<endl;
 	bool taken[4] = { false , false , false , false };
 	
@@ -533,7 +620,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 		while(names[1]==names[0])
 		{
 			setColor(LIGHT_RED , BLACK);
-			cout<< " That name is already taken. ";
+			cout<< " That name is already taken.";
 			setColor(WHITE,BLACK);
 			cout<<" Enter a different name: ";
 			cin>>names[1];
@@ -546,7 +633,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 		while(taken[pick])
 		{
 			setColor(LIGHT_RED , BLACK);
-			cout<< " That colour is already taken. ";
+			cout<< " That colour is already taken.";
 			setColor(WHITE,BLACK);
 			cout<<" Choose another (1-4): ";
 			pick=readChoice(1,4)-1; 		
@@ -568,17 +655,17 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 	
     setColor(WHITE, BLACK);
     cout<<". Press Enter to deal...";
-	
-	cin.ignore(1000,'\n');
+
+    cin.ignore(1000,'\n');
 	cin.get();	  
 }
 
 void showScoreboard(string names[], int colors[], int totals[], int handSize[], int roundNumber, int currentPlayer)
 {
 	setColor(WHITE, BLACK);
-	cout<<setfill('=')<<setw(51)<<" "<<setfill(' ')<<endl;
+	cout<<setfill('=')<<setw(51)<<""<<setfill(' ')<<endl;
 	cout<<"   502 CARD GAME"<<right<<setw(30)<<"ROUND "<<roundNumber<<endl;
-	cout<<setfill('=')<<setw(51)<<" "<<setfill(' ')<<endl;
+	cout<<setfill('=')<<setw(51)<<""<<setfill(' ')<<endl;
 		
 	cout<<"    "<<left<<setw(14)<<"Player"<<setw(10)<<"Total"<<"Cards in hand"<<endl;
 	
@@ -599,21 +686,57 @@ void showScoreboard(string names[], int colors[], int totals[], int handSize[], 
 	setColor(Color_codes[colors[i]], BLACK);	
 	cout<<left<<setw(14)<<names[i];
 
-	setColor(WHITE, BLACK);	
 	cout<<right<<setw(5)<<totals[i]<<setw(12)<<handSize[i]<<endl;	
 	}
 	setColor(WHITE, BLACK);
-	cout<<setfill('-')<<setw(51)<<" "<<setfill(' ')<<endl;		
+	cout<<setfill('-')<<setw(51)<<""<<setfill(' ')<<endl;		
 }
 	
 const string Suit_names[4]={"Spades","Hearts","Diamonds","Clubs"};
 
+void print_indented_card(int card, int border_color, int sp)
+{
+    setColor(border_color, BLACK);
+
+    for(int i=0; i<sp; i++)
+        cout<<" ";
+    cout<<" +-----+"<<endl;
+
+    for(int i=0; i<sp; i++)
+        cout<<" ";
+    cout<<" | ";
+
+    printValue(card);
+
+    if(getSuit(card)==HEARTS || getSuit(card)==DIAMONDS)
+        setColor(LIGHT_RED, BLACK);
+
+    printSuit(card);
+
+    setColor(border_color, BLACK);
+    printPadding(card);
+    cout<<endl;
+
+    for(int i=0; i<sp; i++)
+        cout<<" ";
+    cout<<" +-----+"<<endl;
+
+    setColor(WHITE, BLACK);
+}
+
 void showTopCard(int topCard, int deckSize,int pendingDraw, bool pendingSkip, int demandSuit)
 {
 	setColor(WHITE, BLACK);		
-	cout<<left<<setw(12)<<" Draw pile:  "<<deckSize<<setw(17)<<" cards"<<"Top card:"<<endl;
+	cout<<"Draw pile: "<<deckSize<<" cards";
 	
-	printCard(topCard,BRIGHT_WHITE);
+	if(deckSize<10)
+      cout<<"         ";
+    else
+      cout<<"        ";
+      
+    cout<<"Top card:"<<endl;  
+	
+    print_indented_card(topCard, BRIGHT_WHITE, 29);
 	
 	if (pendingDraw > 0 )
 	{
@@ -621,23 +744,23 @@ void showTopCard(int topCard, int deckSize,int pendingDraw, bool pendingSkip, in
 		
 		if(pendingDraw==5)
 		{	
-		    cout<<"PENALTY: Play an Ace to pass it on, or press 0 to draw 5 cards. "<<endl;
+		    cout<<"  PENALTY: Play an Ace to pass it on, or press 0 to draw 5 cards. "<<endl;
     	}
        	else
     	{
-      	    cout<<"PENALTY: Play a 2 to pass it on, or press 0 to draw "<<pendingDraw<<" cards."<<endl;	
+      	    cout<<"  PENALTY: Play a 2 to pass it on, or press 0 to draw "<<pendingDraw<<" cards."<<endl;	
 	    }
 }
 	if(pendingSkip)
 	{
 	    setColor(YELLOW, BLACK);			
-		cout<<"SKIP: Play an 8 to pass it back, or press 0 to accept the skip."<<endl;
+		cout<<"  SKIP: Play an 8 to pass it back, or press 0 to accept the skip."<<endl;
 	}
 
 	if(demandSuit != NO_DEMAND)
 	{
 		setColor(YELLOW, BLACK);	
-		cout<<"JACK DEMAND: Play a ";
+		cout<<"  JACK DEMAND: Play a ";
 		
         if(demandSuit == SPADES)
             cout<<"Spade";
@@ -648,7 +771,12 @@ void showTopCard(int topCard, int deckSize,int pendingDraw, bool pendingSkip, in
         else
             cout<<"Club";
 
-        cout<<", a Jack or 7 of Hearts, or press 0 to draw."<<endl;
+        cout<<", a Jack or 7";
+        setColor(LIGHT_RED, BLACK);
+        printSuit(SEVEN_OF_HEARTS);
+        
+        setColor(YELLOW, BLACK);
+        cout << ", or press 0 to draw." << endl;
 	}
 	setColor(WHITE,BLACK);	
 
@@ -715,15 +843,15 @@ void printHand(int hand[], int handSize, bool legal[])
        
 	    for(int i=s;i<end;i++)
 	    {
-	    	cout<<" ["<<i+1<<"] ";
+	    	cout<<"   ["<<i+1<<"]";
 	    	
 	    	if(i+1<10)
 	    	{
-	    		cout<<"    ";
+	    		cout<<"  ";
 			}
 			else
 			{
-				cout<<"   ";
+				cout<<" ";
 			}
 		}
 		cout<<endl;	   
@@ -732,14 +860,13 @@ void printHand(int hand[], int handSize, bool legal[])
 
 void showLeaderboard()
 {
+   cout<<right;
    cout<<" "<<setfill('=')<<setw(46)<<""<<setfill(' ')<<endl;
-   cout<<right<<setw(17)<<"LEADERBOARD"<<setw(28)<<"(lowest total is best)"<<endl;
+   cout<<setw(17)<<"LEADERBOARD"<<"   (lowest total is best)"<<endl;
    cout<<" "<<setfill('=')<<setw(46)<<""<<setfill(' ')<<endl;
    
-   cout<<setw(7)<<"Rank"<<setw(7)<<"Name"<<setw(23)<<"Score"<<endl;
-   cout<<setw(7)<<"----"<<setw(7)<<"----";
-   cout<<"----------------";
-   cout<<setw(7)<<"-----"<<endl;
+   cout << "   Rank   " << left << setw(18)<< "Name" << "Score" << endl;
+   cout << "   ----   ----------------  -----" << endl;
 
    ifstream file("highscores.txt");
    
@@ -753,10 +880,10 @@ void showLeaderboard()
     int score;
    
     int rank=1;
-    while (file>>name && file>>score)
+    while (rank<=10 && file>>name && file>>score)
     {
-     cout<<setw(7)<<rank<<setw(7)<<name<<setw(23)<<score<<endl;
-     rank++; 	
+        cout << right << setw(5) << rank << "     " << left << setw(16) << name<< "  " << right << setw(5) << score << endl;  	
+    	rank++; 	
     }
     if(rank==1)
     {
@@ -764,7 +891,7 @@ void showLeaderboard()
     }
     file.close();
 }
-   cout<<"\nPress Enter to return to Main Menu...";
+   cout<<"\nPress Enter to return to the main menu...";
    cin.ignore(1000,'\n');
    cin.get();	
 }
@@ -773,7 +900,7 @@ void saveWinner( string winnerName, int winnerScore)
 {
 	string names[11];
 	int scores[11];
-    ifstream file("highscores.txt");	// read data from file
+    ifstream file("highscores.txt");
 	
 	int count=0;
 	while( count<10 && file>>names[count] && file>>scores[count])
@@ -803,7 +930,14 @@ void saveWinner( string winnerName, int winnerScore)
      	}		
 	}
 	
-	ofstream outfile("highscores.txt"); // write data in file
+	ofstream outfile("highscores.txt"); 
+	
+	if(!outfile)
+	{
+		cout<<" Error:Unable to save leader board."<<endl;
+		return;
+	}
+	
 	if(count>10)
 	{
 		count=10;
