@@ -686,6 +686,7 @@ void showScoreboard(string names[], int colors[], int totals[], int handSize[], 
 	setColor(Color_codes[colors[i]], BLACK);	
 	cout<<left<<setw(14)<<names[i];
 
+    setColor(WHITE, BLACK);
 	cout<<right<<setw(5)<<totals[i]<<setw(12)<<handSize[i]<<endl;	
 	}
 	setColor(WHITE, BLACK);
