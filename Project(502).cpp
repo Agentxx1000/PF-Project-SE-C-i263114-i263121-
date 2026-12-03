@@ -83,8 +83,63 @@ int main()
 {
 	srand(time(0));
 	
-	return 0;
-}
+	int ch;
+	
+	while(true)
+	{
+		clearScreen();
+		
+		cout<<" "<<setfill('=')<<setw(46)<<""<<setfill(' ')<<endl;
+		cout<<setw(12)<<(" ")<<"WELCOME TO 502 CARD GAME"<<endl;
+		cout<<" "<<setfill('=')<<setw(46)<<""<<setfill(' ')<<endl;
+		
+		cout<<" 1,Start New Game"<<endl;
+		cout<<" 2. View Leaderboard"<<endl;
+		cout<<" 3. Instructions"<<endl;
+		cout<<" 4. Exit"<<endl;
+		
+		cout<<endl;
+		cout<<" Enter your choice (1-4): ";
+		
+		ch=readChoice(1-4);
+		
+		if (ch==1)
+		{
+			cout<<" Starting new game..."<<endl;
+			
+			string names[PLAYERS];
+			int colors[PLAYERS];
+			bool isComputer[PLAYERS];
+			bool vsComputer=false;
+			
+			// Player hands and scores
+			
+			int currentPlayer=0;
+			int roundNumber=1;
+			int topCard;
+			int pendingDraw=0;
+			bool pendingSkip=false;
+			int demandSuit=NO_DEMAND;
+			bool gameOver=false;
+			
+			setupPlayers(names[],colors[],isComputer[],vsComputer);
+			
+		}
+		else if (ch==2)
+		{
+			show Leaderboard();
+		}
+		else if (ch==3)
+		{
+			showInstructions();
+		}
+		else if(ch==4)
+		{
+			cout<<" Thankyou for playing!"<<endl;
+			break;
+		}
+		return 0;
+	}
 
 //helper
 void bubble_sort(int arr[], int arr_size)
@@ -320,7 +375,6 @@ int chooseComputerSuit(int hand[], int handSize)
 
 //Student 2
 
-void showInstructions();
 int readChoice(int low,int high)
 {
 	int choice;
