@@ -625,7 +625,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 		
 		while(names[1]==names[0])
 		{
-			// Keep asking for a name if it is empty or already used.
+			// Keep asking for a name if it is already used.
 			setColor(LIGHT_RED , BLACK);
 			cout<< " That name is already taken.";
 			setColor(WHITE,BLACK);
