@@ -441,7 +441,7 @@ bool Choose_mode();
 int hand_color(bool can_play);
 void print_indented_card(int card, int border_color, int sp);
 
-
+// Reads a number from the user and checks whether it is within the given range.
 int readChoice(int low,int high)
 {
 	int choice;
@@ -449,9 +449,11 @@ int readChoice(int low,int high)
 	
 	while(cin.fail() || choice<low || choice>high)
 	{
+		// Clear the input error and remove invalid characters.
 		cin.clear();
 		cin.ignore(1000,'\n');
 
+        // Ask the user to enter a valid choice.
         setColor(LIGHT_RED, BLACK);		
         cout << "Please enter a number from "<< low << " to " << high << ": ";
         
@@ -461,7 +463,7 @@ int readChoice(int low,int high)
 	return choice;
 }
 
-
+// Displays the instructions and basic rules of the 502 card game.
 void showInstructions()
   {
     cout<<" "<<setfill('-')<<setw(46)<<""<<setfill(' ')<<endl;
@@ -579,7 +581,7 @@ bool Choose_mode()
     return readChoice(1,2)==2;
 	}	
 	
-	
+// Sets up both players according to the selected game mode and assigns their names and colours.	
 void setupPlayers(string names[], int colors[],bool isComputer[], bool vsComputer)
 {
 	cout<<endl;
@@ -587,6 +589,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 	
 	isComputer[0]= false;
 	
+	// Set up the first human player.
 	cout<<" Enter name for Player1 (one word): ";
 	cin>>names[0];
 	
@@ -604,6 +607,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 
     	int c =0;
     	
+    	// Assign the computer a colour that has not already been taken.
     	while(taken[c]==true)
     	{
     		c++;
@@ -614,11 +618,14 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
     else
     {
     	isComputer[1]=false;
+    	
+    	// Set up the second player
         cout<<" Enter name for Player2 (one word): ";  
 		cin>>names[1];
 		
 		while(names[1]==names[0])
 		{
+			// Keep asking for a name if it is empty or already used.
 			setColor(LIGHT_RED , BLACK);
 			cout<< " That name is already taken.";
 			setColor(WHITE,BLACK);
@@ -632,6 +639,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
         int pick=readChoice(1,4)-1;	
 		while(taken[pick])
 		{
+			// Check that the selected colour has not already been taken.
 			setColor(LIGHT_RED , BLACK);
 			cout<< " That colour is already taken.";
 			setColor(WHITE,BLACK);
@@ -644,6 +652,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 	cout<<endl;
 	cout<< " Players ready: ";
 	
+	// Store the selected player information in the arrays.
 	setColor(Color_codes[colors[0]], BLACK);
 	cout<<names[0];
 	
@@ -660,8 +669,10 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
 	cin.get();	  
 }
 
+// Displays the current round, player names, total scores and remaining cards.
 void showScoreboard(string names[], int colors[], int totals[], int handSize[], int roundNumber, int currentPlayer)
 {
+	// Display the current round number.
 	setColor(WHITE, BLACK);
 	cout<<setfill('=')<<setw(51)<<""<<setfill(' ')<<endl;
 	cout<<"   502 CARD GAME"<<right<<setw(30)<<"ROUND "<<roundNumber<<endl;
@@ -669,6 +680,7 @@ void showScoreboard(string names[], int colors[], int totals[], int handSize[], 
 		
 	cout<<"    "<<left<<setw(14)<<"Player"<<setw(10)<<"Total"<<"Cards in hand"<<endl;
 	
+	// Highlight the player whose turn it is.
 	for (int i=0;i<2;i++)
 	{
 		setColor(BRIGHT_WHITE, BLACK);
@@ -682,10 +694,12 @@ void showScoreboard(string names[], int colors[], int totals[], int handSize[], 
 		{
 			cout<<"    ";
 		}
-		
+	
+	// Display player names using their assigned colours.	
 	setColor(Color_codes[colors[i]], BLACK);	
 	cout<<left<<setw(14)<<names[i];
 
+    // Display each player's total score and remaining cards.
     setColor(WHITE, BLACK);
 	cout<<right<<setw(5)<<totals[i]<<setw(12)<<handSize[i]<<endl;	
 	}
@@ -695,10 +709,13 @@ void showScoreboard(string names[], int colors[], int totals[], int handSize[], 
 	
 const string Suit_names[4]={"Spades","Hearts","Diamonds","Clubs"};
 
+// Prints a card with the specified border colour and indentation.
 void print_indented_card(int card, int border_color, int sp)
 {
+	// Set the border colour for the card.
     setColor(border_color, BLACK);
 
+    // Add spaces to position the card.
     for(int i=0; i<sp; i++)
         cout<<" ";
     cout<<" +-----+"<<endl;
@@ -707,14 +724,18 @@ void print_indented_card(int card, int border_color, int sp)
         cout<<" ";
     cout<<" | ";
 
+    // Display the card value using Sir's common function.
     printValue(card);
 
     if(getSuit(card)==HEARTS || getSuit(card)==DIAMONDS)
         setColor(LIGHT_RED, BLACK);
 
+    // Display the card suit using Sir's common function.
     printSuit(card);
 
     setColor(border_color, BLACK);
+    
+    // Add the required spacing using Sir's common function.
     printPadding(card);
     cout<<endl;
 
@@ -725,8 +746,10 @@ void print_indented_card(int card, int border_color, int sp)
     setColor(WHITE, BLACK);
 }
 
+// Displays the top discard card, remaining deck cards and any active card effects.
 void showTopCard(int topCard, int deckSize,int pendingDraw, bool pendingSkip, int demandSuit)
 {
+	// Display the number of cards remaining in the draw pile.
 	setColor(WHITE, BLACK);		
 	cout<<"Draw pile: "<<deckSize<<" cards";
 	
@@ -737,14 +760,17 @@ void showTopCard(int topCard, int deckSize,int pendingDraw, bool pendingSkip, in
       
     cout<<"Top card:"<<endl;  
 	
+	// Display the current top discard card.
     print_indented_card(topCard, BRIGHT_WHITE, 29);
 	
 	if (pendingDraw > 0 )
 	{
 		setColor(YELLOW, BLACK);
 		
+		// Show the pending draw penalty, if any.
 		if(pendingDraw==5)
 		{	
+		    
 		    cout<<"  PENALTY: Play an Ace to pass it on, or press 0 to draw 5 cards. "<<endl;
     	}
        	else
@@ -752,12 +778,14 @@ void showTopCard(int topCard, int deckSize,int pendingDraw, bool pendingSkip, in
       	    cout<<"  PENALTY: Play a 2 to pass it on, or press 0 to draw "<<pendingDraw<<" cards."<<endl;	
 	    }
 }
+    // Show if the next player must be skipped.
 	if(pendingSkip)
 	{
 	    setColor(YELLOW, BLACK);			
 		cout<<"  SKIP: Play an 8 to pass it back, or press 0 to accept the skip."<<endl;
 	}
 
+    // Display the demanded suit when a Jack has been played.
 	if(demandSuit != NO_DEMAND)
 	{
 		setColor(YELLOW, BLACK);	
@@ -785,6 +813,7 @@ void showTopCard(int topCard, int deckSize,int pendingDraw, bool pendingSkip, in
 
 int hand_color(bool can_play)
 {
+	// Use green for legal cards and grey for illegal cards.
 	if(can_play)
 	{
 		return LIGHT_GREEN;
@@ -792,10 +821,12 @@ int hand_color(bool can_play)
 	return GREY;
 }
 
+// Displays the player's hand with card numbers and indicates which cards are legal to play.
 void printHand(int hand[], int handSize, bool legal[])
 {
 	for(int s=0;s<handSize;s+=10)
 	{
+		// Display cards in rows with a maximum of 10 cards per row.
 	    int end;
 		end=s+10;
 		
@@ -804,6 +835,7 @@ void printHand(int hand[], int handSize, bool legal[])
 	    	end=handSize;
 		} 
 	    
+	    // Set the card colour according to whether it is legal to play.
 	    for(int i=s;i<end;i++)
 	    {
 		   int cardcolor=hand_color(legal[i]);
@@ -820,7 +852,8 @@ void printHand(int hand[], int handSize, bool legal[])
 	       
 	       cout<<" | ";
 	       printValue(hand[i]); 
-	       
+	     
+	    // Use red colour for Hearts and Diamonds.	   
        if (getSuit(hand[i]) == HEARTS || getSuit(hand[i]) == DIAMONDS)	       
 	    {
 		       setColor(LIGHT_RED,BLACK);
@@ -842,6 +875,7 @@ void printHand(int hand[], int handSize, bool legal[])
 	   cout<<endl;	
 	   setColor(WHITE,BLACK);
        
+        // Print card numbers below the cards for player selection.
 	    for(int i=s;i<end;i++)
 	    {
 	    	cout<<"   ["<<i+1<<"]";
@@ -855,10 +889,12 @@ void printHand(int hand[], int handSize, bool legal[])
 				cout<<" ";
 			}
 		}
+		// Move to the next row after displaying 10 cards.
 		cout<<endl;	   
     }
 } 
 
+// Reads and displays the top 10 players from the highscores file.
 void showLeaderboard()
 {
    cout<<right;
@@ -869,18 +905,23 @@ void showLeaderboard()
    cout << "   Rank   " << left << setw(18)<< "Name" << "Score" << endl;
    cout << "   ----   ----------------  -----" << endl;
 
+   // Open the highscores file for reading.
    ifstream file("highscores.txt");
    
+   // Handle the case where the file does not exist or contains no scores.
    if (!file)
    {
     cout<<" No scores yet"<<endl;
    }
    else
    {
+   	// Read player names and scores from the file.
     string name;
     int score;
-   
+    
     int rank=1;
+    
+    // Display the available records, up to a maximum of 10.
     while (rank<=10 && file>>name && file>>score)
     {
         cout << right << setw(5) << rank << "     " << left << setw(16) << name<< "  " << right << setw(5) << score << endl;  	
@@ -897,10 +938,13 @@ void showLeaderboard()
    cin.get();	
 }
 
+// Saves a winner's name and score in the highscores file in ascending score order.
 void saveWinner( string winnerName, int winnerScore)
 {
 	string names[11];
 	int scores[11];
+	
+	// Open the existing highscores file and read previous records.
     ifstream file("highscores.txt");
 	
 	int count=0;
@@ -910,6 +954,7 @@ void saveWinner( string winnerName, int winnerScore)
 	}
 	file.close();
 	
+	// Add the new winner to the records.
 	names[count]=winnerName;
 	scores[count]=winnerScore;
 	count++;
@@ -918,12 +963,16 @@ void saveWinner( string winnerName, int winnerScore)
 	{
 	    for(int j=0;j<count-i-1;j++)
 	    {
+	    	
+	       // Compare adjacent scores and swap them if they are in the wrong order.
 		   if(scores[j]>scores[j+1])
 	    	{
+	    	    // Swap scores
 			    int temp=scores[j];
 			    scores[j]=scores[j+1];
 		    	scores[j+1]=temp;
 		    	
+		        // Swap corresponding names
 			    string tname=names[j];
 			    names[j]=names[j+1];
 		    	names[j+1]=tname;		    	
@@ -944,6 +993,7 @@ void saveWinner( string winnerName, int winnerScore)
 		count=10;
 	}
 	
+	// Write only the top 10 records back to the file.
 	for( int i=0;i<count;i++)
 	{
         outfile<<names[i]<<" "<<scores[i]<<endl;	
