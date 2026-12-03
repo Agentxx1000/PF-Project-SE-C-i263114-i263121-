@@ -21,7 +21,8 @@ const int DRAW = 0; // 0 = draw / accept a penalty or skip
 // Console colours (same numbers as the Card Printing example)
 const int BLACK = 0, WHITE = 7, GREY = 8, LIGHT_GREEN = 10, LIGHT_RED = 12;
 const int BLUE = 9, CYAN = 11, MAGENTA = 13, YELLOW = 14, BRIGHT_WHITE = 15;
-
+const string Color_names[4]= { "Blue" , "Cyan" , "Magenta", "Yellow" };
+const int Color_codes[4] = {  BLUE , CYAN , MAGENTA , YELLOW};
 
 //COMMON 
 
@@ -37,6 +38,14 @@ int getValue(int card);
 //helper
 void swap(int &a, int &b);
 void bubble_sort(int arr[], int arr_size);
+int max(int arr[], int arr_size);
+
+void into(int from[], int to[], int from_size = 0, int to_size = 0);
+void printValue(int card);
+void printSuit(int card);
+void printPadding(int card);
+void printCard(int card, int borderColor);
+int find(int n, int arr[], int arr_size[]);
 
 
 //STUDENT 1
@@ -87,6 +96,15 @@ int main()
 }
 
 //helper
+void into(int from[], int to[], int from_size, int to_size )
+{
+	for (int i = 0; i < abs(from_size - to_size); i++)
+	{
+		to[i] = from[i];
+	}
+	
+}
+
 void bubble_sort(int arr[], int arr_size)
 {
     for (int i = 0; i < arr_size - 1; i++)
@@ -99,11 +117,96 @@ void bubble_sort(int arr[], int arr_size)
     }
 }
 
+int max(int arr[], int arr_size)
+{
+	int highest = arr[0];
+	for (int i = 0; i < arr_size; i++)
+	{
+		if (arr[i]> highest)
+		{
+			highest = arr[i];
+		}
+		
+	}
+	return highest;
+}
+
 void swap(int &a, int &b)
 {
 	int temp = a;
 	a = b;
 	b = temp;
+}
+
+void printSuit(int card) {
+    int suit = getSuit(card);
+
+    if (suit == SPADES)
+        cout << "S";
+    else if (suit == HEARTS)
+        cout << "H";
+    else if (suit == DIAMONDS)
+        cout << "D";
+    else
+        cout << "C"; // The remaining suit is Clubs.
+
+    // If the symbols do not display, use S, H, D, and C instead.
+}
+
+void printValue(int card) 
+{
+    int value = getValue(card);
+
+    if (value == 0)
+        cout << "A"; // Value 0 represents an Ace.
+    else if (value == 10)
+        cout << "J"; // Value 10 represents a Jack.
+    else if (value == 11)
+        cout << "Q"; // Value 11 represents a Queen.
+    else if (value == 12)
+        cout << "K"; // Value 12 represents a King.
+    else
+        cout << value + 1; // Number cards are stored one lower than their face.
+}
+
+void printPadding(int card) 
+{
+    if (getValue(card) == 9)
+        cout << " |";
+    else
+        cout << "  |";
+}
+
+void printCard(int card, int borderColor) 
+{
+    setColor(borderColor, BLACK); // Use the border color for the border and rank.
+    cout << " +-----+\n | ";
+
+    printValue(card); // Print A, 2-10, J, Q, or K.
+
+    // Switch to red before printing a heart or diamond symbol.
+    if (getSuit(card) == HEARTS || getSuit(card) == DIAMONDS)
+        setColor(LIGHT_RED, BLACK);
+    printSuit(card);
+
+    // Restore the border color, close the card, then reset the console color.
+    setColor(borderColor, BLACK);
+    printPadding(card);
+    cout << "\n +-----+\n";
+    setColor(WHITE, BLACK);
+}
+
+int find(int n, int arr[], int arr_size)
+{
+	for (int i = 0; i < arr_size; i++)
+	{
+		if (arr[i] == n)
+		{
+			return i;
+		}
+		
+	}
+	return -1;
 }
 
 //Common
@@ -127,6 +230,7 @@ void setColor(int textColor, int bgColor) {
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE); // Get the active console.
     SetConsoleTextAttribute(console, (bgColor << 4) | textColor); // Apply colors.
 }
+
 
 //Student 1
 int drawCard(int deck[], int &deckSize, int discardPile[], int &discardSize)
@@ -301,26 +405,32 @@ int chooseComputerCard(int hand[], int handSize, int topCard, int demandSuit, in
 		}
 		
 	}
+	
 	if(legal_count == 0)
-    	return -1;
-	return legal_cards[0];
+    	return 0;
+	return find(legal_cards[0], hand, handSize);
 }
 
 
 int chooseComputerSuit(int hand[], int handSize)
 {
-	int suits[4]={0};
+	int i, suits[4]={0};
 	for(int i =0; i< handSize; i++)
 	{
 		suits[hand[i]/13]++;
 	}
-	bubble_sort(hand, handSize);
-	return suits[0];
+	int highest_count = max(suits, 4);
+	for (i = 0; i < 4; i++)
+	{
+		if(suits[i] == highest_count)
+			break;
+	}
+	
+	return i;
 }
 
 //Student 2
 
-void showInstructions();
 int readChoice(int low,int high)
 {
 	int choice;
@@ -394,8 +504,6 @@ void showInstructions()
     cin.get();
 }
 
-const string Color_names[4]= { "Blue" , "Cyan" , "Magenta", "Yellow" };
-const int Color_codes[4] = {  9 , 11 , 13 , 14 };
 	
 void showcolor(bool taken[])	
 {
@@ -440,7 +548,6 @@ bool Choose_mode()
 	
 void setupPlayers(string names[], int colors[],bool isComputer[], bool vsComputer)
 {
-	vsComputer=Choose_mode();
 	cout<<endl;
 	bool taken[4] = { false , false , false , false };
 	
@@ -468,6 +575,7 @@ void setupPlayers(string names[], int colors[],bool isComputer[], bool vsCompute
     		c++;
 		}
 		colors[1]=c;
+
 		taken[c]=true;	
 	}
     else
