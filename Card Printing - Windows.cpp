@@ -71,7 +71,8 @@ void printSuit(int card) {
 }
 
 // Keep card borders aligned; 10 already occupies two characters.
-void printPadding(int card) {
+void printPadding(int card) 
+{
     if (getValue(card) == 9)
         cout << " |";
     else
